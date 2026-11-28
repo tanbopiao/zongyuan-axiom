@@ -15,3 +15,8 @@
 ```bash
 python3 -m unittest discover -s . -p "test_*.py"
 ```
+
+## 重放与快照契约（2026-11-29 增补）
+- replay 逐笔校验操作合制：非 dict、缺字段、未知操作一律抛 AxiomError，不裸抛异常。
+- ledger() 返回深快照：列表字段一并复制，外部改动不回渗内部账目。
+- trace 保证公理链完备，不保证返回次序。

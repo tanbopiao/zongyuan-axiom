@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.tanbopiao/zongyuan-axiom",
+  "title": "Zongyuan Axiom",
+  "description": "Axiom adjudication kernel as an MCP server: append-only rule/axiom/claim ledger with duplicate-enactment rejection, premise-grounded derivation with missing-premise refusal, provenance tracing that fails closed on broken chains, contract-validated bitwise replay, deep read-only ledger snapshots, and SHA-256 tamper-evident state digests.",
+  "repository": {
+    "url": "https://github.com/tanbopiao/zongyuan-axiom",
+    "source": "github"
+  },
+  "version": "0.2.0",
+  "transport": {
+    "type": "stdio"
+  }
+}

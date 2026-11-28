@@ -7,7 +7,7 @@ import hashlib
 import json
 import unittest
 
-from zongyuan_axiom import AxiomCodex, AxiomError
+from zongyuan_axiom import AxiomCodex, AxiomError, ENACT
 
 
 class LedgerDomain(unittest.TestCase):
@@ -160,6 +160,36 @@ class DigestDomain(unittest.TestCase):
         self.assertEqual(stats["axioms"], 1)
         self.assertEqual(stats["claims"], 1)
         self.assertEqual(stats["ops"], 3)
+
+
+class TestReplayContractDomain(unittest.TestCase):
+    """域六：重放合制与账目快照契约（破口回归）。
+
+    破口一：replay 对非 dict / 缺字段操作裸抛 AttributeError/KeyError；
+    破口二：ledger() 浅拷贝，外部改 premises 列表可回渗内部账目。
+    """
+
+    def test_replay_rejects_non_dict_op(self):
+        with self.assertRaises(AxiomError):
+            AxiomCodex.replay([None])
+
+    def test_replay_rejects_missing_fields(self):
+        with self.assertRaises(AxiomError):
+            AxiomCodex.replay([{"op": ENACT}])
+
+    def test_replay_rejects_unknown_op(self):
+        with self.assertRaises(AxiomError):
+            AxiomCodex.replay([{"op": "hack"}])
+
+    def test_ledger_snapshot_is_deep(self):
+        codex = AxiomCodex()
+        codex.register_rule("modus")
+        codex.enact("A1", "凡人皆有死")
+        codex.derive("C1", ["A1"], "modus", "苏格拉底有死")
+        snapshot = codex.ledger()
+        snapshot[-1]["premises"].append("A1")  # 外部篡改副本
+        replayed = AxiomCodex.replay(codex.ledger())
+        self.assertEqual(replayed.digest(), codex.digest())
 
 
 if __name__ == "__main__":

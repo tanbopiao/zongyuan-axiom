@@ -48,6 +48,16 @@ python tools/zongyuan_axiom.py digest ledger.json
 python tools/zongyuan_axiom.py verify ledger.json C1
 ```
 
+## MCP 门面
+
+内核随长随开放：`mcp_server/` 提供 stdio 门面，十件工具——`register_rule`（立推导之法）、`enact`（立法）、`derive`（推导）、`trace`（溯源）、`verify`（核验）、`replay`（重放）、`ledger`（操作序快照）、`digest`（摘要）、`stats`（清点）、`describe`（自述）。
+
+```bash
+python run_mcp_server.py   # 一键启动 stdio MCP 服务器
+```
+
+门面依赖 `mcp>=1.0`（仅门面需要，内核保持纯标准库）。`server.json` 登记 `io.github.tanbopiao/zongyuan-axiom`。
+
 ## 设计约定
 
 - 纯标准库（`json`/`hashlib`），无第三方依赖。

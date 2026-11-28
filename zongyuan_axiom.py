@@ -6,6 +6,8 @@
 溯源断链即拒、重复立法即现形、重放逐位一致。
 
 # 生长记录 2026-11-28：内核 v0.1 落地，五域回归全绿
+# 生长记录 2026-11-29：replay 补操作合制校验（裸异常破口）；
+#                      ledger() 改深快照（读接口外改回渗破口）；新增 MCP 门面
 """
 
 import hashlib
@@ -110,24 +112,37 @@ class AxiomCodex:
         return self.trace(claim_id) is not None
 
     # ---- 重放域 ----
+    _OP_FIELDS = {
+        REGISTER_RULE: ("name",),
+        ENACT: ("id", "statement"),
+        DERIVE: ("id", "premises", "rule", "statement"),
+    }
+
     @classmethod
     def replay(cls, ops):
-        """重放：从空册按操作序重演，逐位重建公理册。"""
+        """重放：从空册按操作序重演，逐位重建公理册；操作不合制即拒。"""
         codex = cls()
-        for op in ops:
+        for position, op in enumerate(ops, start=1):
+            if not isinstance(op, dict):
+                raise AxiomError(f"第 {position} 笔操作不合制：须为操作字典")
             kind = op.get("op")
+            if kind not in cls._OP_FIELDS:
+                raise AxiomError(f"第 {position} 笔操作未知：{kind}")
+            missing = [f for f in cls._OP_FIELDS[kind] if f not in op]
+            if missing:
+                raise AxiomError(f"第 {position} 笔操作缺字段：{'、'.join(missing)}")
             if kind == REGISTER_RULE:
                 codex.register_rule(op["name"])
             elif kind == ENACT:
                 codex.enact(op["id"], op["statement"])
             elif kind == DERIVE:
                 codex.derive(op["id"], op["premises"], op["rule"], op["statement"])
-            else:
-                raise AxiomError(f"未知操作：{kind}")
         return codex
 
     def ledger(self):
-        return [dict(op) for op in self._ledger]
+        """操作序只读快照：列表字段一并复制，外部改动不回渗账目。"""
+        return [{k: (list(v) if isinstance(v, list) else v) for k, v in op.items()}
+                for op in self._ledger]
 
     # ---- 摘要域 ----
     def digest(self):
