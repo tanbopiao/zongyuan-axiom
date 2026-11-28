@@ -1,15 +1,68 @@
-# L0 元宪法·公理裁决
+# zongyuan-axiom 枢纽公理
 
-> ZONGYUAN-ROOT 数字资产宇宙 · **元极恒一·公理域** · L0 元宪法·公理裁决
+公理裁决内核：立法在册、推导在册、溯源断链即拒、重放可验，纯标准库。
 
-- 架构公式：本体基线 + 全域资产台账 + 启动记忆 + 云端网关仲裁 = 自治智能体系
-- 启动指令：`元极恒一`
-- 记忆网关：https://www.huodouai.com/api/report/truth
-- 总源主仓：https://github.com/tanbopiao/zongyuan-root
-- 锚定身份：DID-BR-000002 ｜ 2026-11-23T00:01:17+08:00
+｜元枢体系 YUANSHU
 
-本仓为宇宙占位仓（boot seed），命名规范见《数字资产宇宙命名总纲-V1.0》。
+## 定名语义
 
-## Usage
+- 道统出处：枢纽定枢，公理立极——万法之源，裁决之基；公理者，不证自明之约，万命题溯之而后立
+- 工程映射：纯标准库的公理裁决内核——重复立法即现形，溯源断链即拒，历史可重演
 
-本仓为文档/设计稿集合，无需安装，直接浏览文件即可。
+## 这是什么
+
+一个纯标准库的公理裁决内核：公理与推导之法在册管理（注册制），命题只能从已立公理或已证命题按在册之法推导而来，前提缺失即拒；任何命题可回溯至公理链，断链即伪；同号两判即现形，绝不静默吞并；任意时刻可从操作账目重放整册，逐位一致——「历史可重演」是本内核的第一契约。
+
+## 道统映射
+
+| 道统名 | 内核对象 | 职责 |
+|--------|----------|------|
+| 立法 | `enact` | 公理注册：编号重复即拒，空言即拒 |
+| 立法 | `register_rule` | 推导之法注册：法名重复即拒 |
+| 推导 | `derive` | 命题推导：前提须在册，推导之法须已立 |
+| 溯源 | `trace / verify` | 命题回溯至公理链，断链即伪 |
+| 矛盾 | 编号唯一性 | 同号两判即现形，不静默吞并 |
+| 摘要 | `digest` | SHA-256(canonical 册态)，册面一字被改必现形 |
+
+## 快速开始
+
+```python
+from zongyuan_axiom import AxiomCodex
+
+codex = AxiomCodex()
+codex.register_rule("合取")
+codex.enact("A1", "端有真态")
+codex.enact("A2", "真态可验")
+codex.derive("C1", ["A1", "A2"], "合取", "端之真态可验")
+
+print(codex.trace("C1"))    # 溯源：['A1', 'A2']
+print(codex.verify("C1"))   # 核验：True
+print(codex.digest())       # 摘要：SHA-256
+```
+
+命令行：
+
+```bash
+python tools/zongyuan_axiom.py stats  ledger.json
+python tools/zongyuan_axiom.py digest ledger.json
+python tools/zongyuan_axiom.py verify ledger.json C1
+```
+
+## 设计约定
+
+- 纯标准库（`json`/`hashlib`），无第三方依赖。
+- 在册从严：重复立法、空言、前提缺失、推导之法未立一律 `AxiomError`，不静默。
+- 编号全局唯一：公理与命题同册占号，越号即拒。
+- 摘要基于册态：账目任何一字被改，重放摘要必不一致——「篡改现形」是本内核的第一契约。
+
+## 回归
+
+`regression.md` 登记回归铁律（立法、推导、溯源、矛盾、摘要五域契约）。运行：
+
+```bash
+python3 -m unittest discover -s . -p "test_*.py"
+```
+
+## 许可证
+
+MIT。仓库：<https://github.com/tanbopiao/zongyuan-axiom>
